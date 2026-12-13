@@ -1,0 +1,87 @@
+## mm_park_round1
+
+fills 60610, lots 2335875, tape span 12000s. $ columns: edge = qty*sign*(mid_before-price); mo1s/mo30s = qty*markout vs mid 1s/30s after the fill (1 tick = $1 per lot). Sums are proxies, not the exact score.
+
+### (a) by spread at fill
+
+| spread_b | fills | lots | edge_usd | mo1s_usd | mo30s_usd | mo1s_per_lot | mo30s_per_lot |
+|---|---|---|---|---|---|---|---|
+| 1 tick | 55622 | 2189800 | 1157615.0 | 400395.5 | 395743.5 | 0.18 | 0.18 |
+| 2+ ticks | 4988 | 146075 | 110392.0 | 51684.5 | 57995.0 | 0.35 | 0.4 |
+
+### (b) by resting time of the order
+
+| rest_b | fills | lots | edge_usd | mo1s_usd | mo30s_usd | mo1s_per_lot | mo30s_per_lot |
+|---|---|---|---|---|---|---|---|
+| <50ms | 2167 | 129339 | 65584.5 | 11971.0 | -23514.5 | 0.09 | -0.18 |
+| 50-500ms | 21633 | 1069967 | 547234.0 | 120339.5 | 112339.5 | 0.11 | 0.1 |
+| 0.5-5s | 36589 | 1133164 | 651874.0 | 318308.0 | 363161.5 | 0.28 | 0.32 |
+| >5s | 221 | 3405 | 3314.5 | 1461.5 | 1752.0 | 0.43 | 0.51 |
+
+### (b2) fresh vs back proxy: market qty ahead of us when the order was applied
+
+| qa_b | fills | lots | edge_usd | mo1s_usd | mo30s_usd | mo1s_per_lot | mo30s_per_lot |
+|---|---|---|---|---|---|---|---|
+| 0 (front/improver) | 352 | 9224 | 3967.5 | 1800.0 | 73.5 | 0.2 | 0.01 |
+| 1-50 | 14141 | 739402 | 384121.0 | 173985.0 | 143740.0 | 0.24 | 0.19 |
+| 51-200 | 9980 | 470340 | 248526.0 | 94157.5 | 63048.5 | 0.2 | 0.13 |
+| 201+ | 36136 | 1116805 | 631340.5 | 181981.5 | 246824.5 | 0.16 | 0.22 |
+| far/off-book | 1 | 104 | 52.0 | 156.0 | 52.0 | 1.5 | 0.5 |
+
+### (c) by inventory before fill
+
+| inv_b | fills | lots | edge_usd | mo1s_usd | mo30s_usd | mo1s_per_lot | mo30s_per_lot |
+|---|---|---|---|---|---|---|---|
+| |I|<50 | 27044 | 919160 | 470892.0 | 120041.0 | 137104.0 | 0.13 | 0.15 |
+| 50-89 | 23547 | 797736 | 466720.5 | 156095.5 | 169283.0 | 0.2 | 0.21 |
+| >=90 | 10019 | 618979 | 330394.5 | 175943.5 | 147351.5 | 0.28 | 0.24 |
+
+by side
+
+| side | fills | lots | edge_usd | mo1s_usd | mo30s_usd | mo1s_per_lot | mo30s_per_lot |
+|---|---|---|---|---|---|---|---|
+| buy | 30314 | 1167972 | 633031.0 | 231307.5 | 322351.5 | 0.2 | 0.28 |
+| sell | 30296 | 1167903 | 634976.0 | 220772.5 | 131387.0 | 0.19 | 0.11 |
+
+by direction vs inventory
+
+| inv_dir | fills | lots | edge_usd | mo1s_usd | mo30s_usd | mo1s_per_lot | mo30s_per_lot |
+|---|---|---|---|---|---|---|---|
+| adds to position | 27065 | 564041 | 344389.0 | 55695.5 | 66977.0 | 0.1 | 0.12 |
+| flat | 334 | 10481 | 5112.0 | -573.5 | -234.5 | -0.05 | -0.02 |
+| reduces position | 33211 | 1761353 | 918506.0 | 396958.0 | 386996.0 | 0.23 | 0.22 |
+
+### (d) by our fill size, and by total taker size
+
+| fill_b | fills | lots | edge_usd | mo1s_usd | mo30s_usd | mo1s_per_lot | mo30s_per_lot |
+|---|---|---|---|---|---|---|---|
+| 1-10 | 13365 | 73010 | 39170.5 | 21645.0 | 19790.5 | 0.3 | 0.27 |
+| 11-50 | 31938 | 773561 | 461750.5 | 202324.0 | 218564.0 | 0.26 | 0.28 |
+| 51-99 | 8903 | 633806 | 321615.5 | 128819.0 | 125012.5 | 0.2 | 0.2 |
+| 100+ | 6404 | 855498 | 445470.5 | 99292.0 | 90371.5 | 0.12 | 0.11 |
+
+| size_b | fills | lots | edge_usd | mo1s_usd | mo30s_usd | mo1s_per_lot | mo30s_per_lot |
+|---|---|---|---|---|---|---|---|
+| taker <100 lots | 47774 | 1255407 | 684350.5 | 331856.0 | 303116.0 | 0.26 | 0.24 |
+| taker >=100 lots (sweep) | 12836 | 1080468 | 583656.5 | 120224.0 | 150622.5 | 0.11 | 0.14 |
+
+### L1 imbalance before fill (signed: + = book leans the way we trade, i.e. we are on the heavy side)
+
+| imb_b | fills | lots | edge_usd | mo1s_usd | mo30s_usd | mo1s_per_lot | mo30s_per_lot |
+|---|---|---|---|---|---|---|---|
+| <-.5 (book against) | 19772 | 766313 | 454733.5 | 6552.0 | -8082.0 | 0.01 | -0.01 |
+| -.5..-.1 | 10122 | 413301 | 223062.0 | 67925.5 | 61614.0 | 0.16 | 0.15 |
+| flat | 4991 | 195832 | 106027.5 | 37032.5 | 36631.5 | 0.19 | 0.19 |
+| .1..5 | 9987 | 386576 | 204861.5 | 94950.5 | 128960.5 | 0.25 | 0.33 |
+| >.5 (book with) | 15738 | 573853 | 279322.5 | 245619.5 | 234614.5 | 0.43 | 0.41 |
+
+### (e) lot-weighted mean markout (ticks)
+
+| h | 100ms | 1s | 5s | 30s | edge at fill |
+|---|---|---|---|---|---|
+| markout | 0.330 | 0.194 | 0.195 | 0.194 | 0.543 |
+
+### (f) time
+- fraction of tape time with a live bid: 1.000; live ask: 1.000
+- fraction of time at |I| = 100: 0.261
+

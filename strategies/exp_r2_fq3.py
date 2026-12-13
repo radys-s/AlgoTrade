@@ -276,6 +276,9 @@ class MarketMaker(BaseStrategy):
         'tob_q': 5.0,
         'tob_r': 0.5,
         'tob_blend': 1.0,
+        'sg_tau_ms': 0.0,
+        'sg_thr': 0.3,
+        'tt_tau_ms': 0.0,
         'fair_mid_any': 1,
     }
 
@@ -371,6 +374,15 @@ class MarketMaker(BaseStrategy):
         self.tob_t = 0
         self.tob_pbb = 0
         self.tob_pba = 0
+        self.sg_tau_us = float(params['sg_tau_ms']) * 1000.0
+        self.sg_thr = float(params['sg_thr'])
+        self.sg_v = 0.0
+        self.sg_t = 0
+        self.tt_tau_us = float(params['tt_tau_ms']) * 1000.0
+        self.tt_s = 0.0
+        self.tt_w = 0.0
+        self.tt_sig = 0.0
+        self.tt_t = 0
         self.cus_s = 0.0
         self.cus_w = 0.0
         self.cus_t = 0
@@ -610,6 +622,12 @@ class MarketMaker(BaseStrategy):
         self.fair_t = now
         if self.tob_on:
             self._tobit(now, k, px, dev, pbb, pba, prev2)
+        if self.tt_tau_us > 0.0:
+            at = exp(-(now - self.tt_t) / self.tt_tau_us)
+            self.tt_t = now
+            self.tt_s = self.tt_s * at + dev
+            self.tt_w = self.tt_w * at + 1.0
+            self.tt_sig = self.tt_s / self.tt_w
         wi = 1.0
         if self.ad_c > 0.0 and self.fair_w > 0.0:
             # A surprising insert (far from the current estimate) is evidence that F moved: weigh it more.
@@ -677,6 +695,15 @@ class MarketMaker(BaseStrategy):
 
     def _fq(self, now: int, bb: int, ba: int, fshift: float, pull_bid: bool, pull_ask: bool):
         """Fair-centric prices: quote around F_hat, cross with an IOC when F_hat - k is beyond the far touch."""
+        if self.sg_tau_us > 0.0:
+            # Slow average of F - mid (seconds): the mid keeps moving toward F for ~10 s, so do not quote against it.
+            a = exp(-(now - self.sg_t) / self.sg_tau_us)
+            self.sg_t = now
+            self.sg_v = self.sg_v * a + (1.0 - a) * self.fair_sig
+            if self.sg_v > self.sg_thr:
+                pull_ask = True
+            elif self.sg_v < -self.sg_thr:
+                pull_bid = True
         in_pb = pull_bid
         in_pa = pull_ask
         ref2 = self.fair_prev_mid2
@@ -692,6 +719,8 @@ class MarketMaker(BaseStrategy):
         tk = self.fq_take_k
         if tk > 0.0:
             ft = f
+            if self.tt_tau_us > 0.0:
+                ft = mid + self.fq_scale * self.tt_sig + fshift
             if self.tob_on:
                 b_ = self.tob_blend
                 ft = mid + self.fq_scale * (b_ * self.tob_m + (1.0 - b_) * sig) + fshift

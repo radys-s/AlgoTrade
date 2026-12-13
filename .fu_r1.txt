@@ -1,0 +1,16 @@
+## Follow-up
+
+### 1. Imbalance at fill x queue_ahead (market qty at our price when the order was applied, 5 ms after send)
+
+Cells: lots / markout per lot at 1 s / total $ at 1 s. Imbalance signed (+ = book leans the way we trade).
+
+| imbalance x queue_ahead | 0 | 1-50 | 51-200 | 201+ | all |
+|---|---|---|---|---|---|
+| <-0.5 | 3,937 / 0.05 / 182 | 310,636 / 0.08 / 26,120 | 161,737 / -0.01 / -1,813 | 290,003 / -0.06 / -17,936 | 766,313 / 0.01 / 6,552 |
+| -0.5..0.1 | 2,289 / 0.23 / 536 | 179,819 / 0.23 / 40,866 | 128,550 / 0.19 / 23,912 | 298,475 / 0.13 / 39,644 | 609,133 / 0.17 / 104,958 |
+| 0.1..0.5 | 916 / -0.18 / -161 | 108,260 / 0.30 / 32,468 | 75,283 / 0.33 / 24,562 | 202,117 / 0.19 / 38,082 | 386,576 / 0.25 / 94,950 |
+| >0.5 | 2,082 / 0.60 / 1,244 | 140,687 / 0.53 / 74,531 | 104,770 / 0.45 / 47,498 | 326,314 / 0.37 / 122,348 | 573,853 / 0.43 / 245,620 |
+
+### 2. Why a side has no live quote (share of tape time, 12,000 s)
+
+| side | live | (a) at cap (free capacity 0) | (b) not capped, send in flight (<5 ms after a send on that side) | (c) other | gaps (no live, not capped) | of which >50 ms | mean gap ms | share of time in >50 ms gaps |

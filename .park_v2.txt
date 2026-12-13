@@ -1,0 +1,53 @@
+## logs/v2-park-inspect/000_sample_v2: stubs
+stubs created (orders with a modify): 2779; modify events 2779; filled in full 1174; partly filled then cancelled/left 16; never filled 1589; cancelled (unparked) 1605; still resting at end 0. Stub lots filled 23637 (stub-fill rows 1431).
+
+Stub lifetime from modify to end (ms):
+
+| end | count | mean | std | min | 50% | 90% | max |
+|---|---|---|---|---|---|---|---|
+| cancelled | 1589.0 | 2195.0 | 2460.6 | 0.0 | 1607.1 | 5308.5 | 25473.0 |
+| filled | 1174.0 | 3810.9 | 2793.9 | 42.5 | 3018.4 | 7799.5 | 17758.0 |
+| part+cancelled | 16.0 | 5759.2 | 3400.9 | 1040.1 | 5408.0 | 10546.2 | 11008.1 |
+
+Stub vs non-stub fills (markout per lot in ticks, $ = qty*markout):
+
+| cat | fills | lots | front_share_lots | mo100ms | mo1s | mo5s | mo30s | edge | usd_1s | usd_30s |
+|---|---|---|---|---|---|---|---|---|---|---|
+| stub | 1431 | 23637 | 0.277 | 0.748 | 0.78 | 0.794 | 0.817 | 0.872 | 18436 | 19306 |
+| non-stub | 14006 | 455677 | 0.398 | 0.456 | 0.496 | 0.498 | 0.51 | 0.542 | 226122 | 232596 |
+| all | 15437 | 479314 | 0.392 | 0.47 | 0.51 | 0.512 | 0.526 | 0.558 | 244559 | 251902 |
+
+By front / behind:
+
+| cat | fills | lots | mo100ms | mo1s | mo5s | mo30s | usd_1s |
+|---|---|---|---|---|---|---|---|
+| stub front | 491 | 6555 | 0.672 | 0.651 | 0.744 | 0.439 | 4265 |
+| stub behind market lots | 940 | 17082 | 0.777 | 0.83 | 0.813 | 0.962 | 14172 |
+| non-stub front | 6018 | 181150 | 0.488 | 0.498 | 0.513 | 0.519 | 90274 |
+| non-stub behind | 7988 | 274527 | 0.435 | 0.495 | 0.488 | 0.505 | 135848 |
+
+Stub fills by time since parked:
+
+| rb | fills | lots | edge_usd | mo1s_usd | mo30s_usd | mo1s_per_lot | mo30s_per_lot |
+|---|---|---|---|---|---|---|---|
+| <50ms | 1 | 20 | 30.0 | 20.0 | 60.0 | 1.0 | 3.0 |
+| 50-500ms | 46 | 865 | 1151.5 | 1050.0 | 598.5 | 1.21 | 0.69 |
+| 0.5-5s | 995 | 16463 | 15180.5 | 13527.0 | 14882.0 | 0.82 | 0.9 |
+| >5s | 389 | 6289 | 4238.5 | 3839.5 | 3765.5 | 0.61 | 0.6 |
+
+Stub fills by direction vs inventory:
+
+| dr | fills | lots | edge_usd | mo1s_usd | mo30s_usd | mo1s_per_lot | mo30s_per_lot |
+|---|---|---|---|---|---|---|---|
+| adds | 748 | 13026 | 14093.5 | 12689.5 | 12361.5 | 0.97 | 0.95 |
+| reduces/flat | 683 | 10611 | 6507.0 | 5747.0 | 6944.5 | 0.54 | 0.65 |
+
+Tape touch events (market-only book; improvement = touch moves to a better price for that side; flicker = the old price is the touch again within 500 ms):
+
+| side | improvements | retreats | improve_gone_within_500ms | share | per_s_improve |
+|---|---|---|---|---|---|
+| bid | 2368 | 2339 | 855 | 0.361 | 0.412 |
+| ask | 2313 | 2300 | 839 | 0.363 | 0.402 |
+
+Our park modifies: 2779 (distinct timestamp-side groups 1716); cancels 4554; cancel_failed 51; modify_failed 0.
+
